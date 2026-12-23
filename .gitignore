@@ -1,0 +1,26 @@
+# Environment & secrets
+.env
+.env.local
+*.env
+!.env.example
+
+# Maven / Java build artifacts
+target/
+*.class
+*.jar
+*.war
+*.log
+
+# Next.js / Node
+node_modules/
+.next/
+out/
+next-env.d.ts
+npm-debug.log*
+
+# IDEs & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
