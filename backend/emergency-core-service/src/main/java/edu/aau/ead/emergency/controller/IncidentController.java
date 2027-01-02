@@ -1,9 +1,6 @@
 package edu.aau.ead.emergency.controller;
 
-import edu.aau.ead.emergency.dto.CreateIncidentRequest;
-import edu.aau.ead.emergency.dto.IncidentHistoryResponse;
-import edu.aau.ead.emergency.dto.IncidentResponse;
-import edu.aau.ead.emergency.dto.ReviewIncidentRequest;
+import edu.aau.ead.emergency.dto.*;
 import edu.aau.ead.emergency.entity.IncidentCategory;
 import edu.aau.ead.emergency.entity.IncidentPriority;
 import edu.aau.ead.emergency.entity.IncidentStatus;
@@ -91,5 +88,10 @@ public class IncidentController {
     @GetMapping("/{id}/history")
     public List<IncidentHistoryResponse> getHistory(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
         return incidentService.getHistory(id, UUID.fromString(jwt.getSubject()), jwt.getClaimAsString("role"));
+    }
+
+    @GetMapping("/stats")
+    public IncidentStatsResponse getStats() {
+        return incidentService.getStats();
     }
 }

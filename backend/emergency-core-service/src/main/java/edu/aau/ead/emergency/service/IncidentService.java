@@ -1,20 +1,10 @@
 package edu.aau.ead.emergency.service;
 
-import edu.aau.ead.emergency.dto.CreateIncidentRequest;
-import edu.aau.ead.emergency.dto.IncidentHistoryResponse;
-import edu.aau.ead.emergency.dto.IncidentResponse;
-import edu.aau.ead.emergency.dto.ReviewIncidentRequest;
-import edu.aau.ead.emergency.entity.Incident;
-import edu.aau.ead.emergency.entity.IncidentCategory;
-import edu.aau.ead.emergency.entity.IncidentHistory;
-import edu.aau.ead.emergency.entity.IncidentPriority;
-import edu.aau.ead.emergency.entity.IncidentStatus;
+import edu.aau.ead.emergency.dto.*;
+import edu.aau.ead.emergency.entity.*;
 import edu.aau.ead.emergency.exception.InvalidStateTransitionException;
 import edu.aau.ead.emergency.exception.ResourceNotFoundException;
-import edu.aau.ead.emergency.repository.AssignmentRepository;
-import edu.aau.ead.emergency.repository.IncidentHistoryRepository;
-import edu.aau.ead.emergency.repository.IncidentRepository;
-import edu.aau.ead.emergency.repository.IncidentSpecifications;
+import edu.aau.ead.emergency.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -199,5 +189,18 @@ public class IncidentService {
         map.put(IncidentStatus.REJECTED, EnumSet.noneOf(IncidentStatus.class));
         map.put(IncidentStatus.CANCELLED, EnumSet.noneOf(IncidentStatus.class));
         return map;
+    }
+
+    private final ResponseTeamRepository teamRepository;
+
+    @Transactional(readOnly = true)
+    public IncidentStatsResponse getStats() {
+        Map<IncidentStatus, Long> byStatus = new EnumMap<>(IncidentStatus.class);
+        for (IncidentStatus status : IncidentStatus.values()) {
+            byStatus.put(status, incidentRepository.countByStatus(status));
+        }
+        long total = incidentRepository.count();
+        long availableTeams = teamRepository.findByActiveTrueAndAvailability(TeamAvailability.AVAILABLE).size();
+        return new IncidentStatsResponse(total, byStatus, availableTeams);
     }
 }
